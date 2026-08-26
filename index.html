@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oran & Kat Analiz Hesaplayıcı</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen py-8 px-4 flex items-center justify-center font-sans antialiased">
+  <div class="w-full max-w-xl bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
+    
+    <!-- Başlık -->
+    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-xl font-bold text-emerald-400">Oran & Kat Analiz Formülü</h1>
+        <p class="text-xs text-slate-400 mt-0.5">MS ve İY değerlerine göre analiz ve kat hesabı</p>
+      </div>
+      <button id="resetBtn" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3.5 py-2 rounded-lg border border-slate-700 transition">
+        Temizle
+      </button>
+    </div>
+
+    <!-- Girdiler -->
+    <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800/80 space-y-3">
+      <div class="grid grid-cols-4 gap-2 text-center text-xs font-semibold text-slate-400">
+        <div>Tür</div>
+        <div>1</div>
+        <div>X</div>
+        <div>2</div>
+      </div>
+
+      <!-- MS Satırı -->
+      <div class="grid grid-cols-4 gap-2 items-center">
+        <span class="text-sm font-semibold text-slate-300 text-center bg-slate-800 py-2.5 rounded-lg border border-slate-700/50">MS</span>
+        <input type="text" id="ms1" placeholder="2.66 / 266" class="calc-input bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg p-2.5 text-center text-sm font-medium outline-none transition" />
+        <input type="text" id="msx" placeholder="2.95 / 295" class="calc-input bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg p-2.5 text-center text-sm font-medium outline-none transition" />
+        <input type="text" id="ms2" placeholder="2.10 / 210" class="calc-input bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg p-2.5 text-center text-sm font-medium outline-none transition" />
+      </div>
+
+      <!-- İY Satırı -->
+      <div class="grid grid-cols-4 gap-2 items-center">
+        <span class="text-sm font-semibold text-slate-300 text-center bg-slate-800 py-2.5 rounded-lg border border-slate-700/50">İY</span>
+        <input type="text" id="iy1" placeholder="3.30 / 330" class="calc-input bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg p-2.5 text-center text-sm font-medium outline-none transition" />
+        <input type="text" id="iyx" placeholder="1.92 / 192" class="calc-input bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg p-2.5 text-center text-sm font-medium outline-none transition" />
+        <input type="text" id="iy2" placeholder="2.72 / 272" class="calc-input bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-lg p-2.5 text-center text-sm font-medium outline-none transition" />
+      </div>
+    </div>
+
+    <!-- Öne Çıkan Sonuçlar -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="bg-gradient-to-br from-emerald-950/40 to-slate-900 border border-emerald-500/30 p-4 rounded-xl">
+        <div class="text-xs font-semibold text-emerald-400/90 mb-1 uppercase tracking-wider">Nihai Sonuç</div>
+        <div class="flex items-baseline gap-2">
+          <span id="final_result" class="text-3xl font-extrabold text-emerald-400">-</span>
+          <span id="formula_steps" class="text-xs text-slate-400 font-mono"></span>
+        </div>
+      </div>
+
+      <div class="bg-gradient-to-br from-cyan-950/40 to-slate-900 border border-cyan-500/30 p-4 rounded-xl">
+        <div class="text-xs font-semibold text-cyan-400/90 mb-1 uppercase tracking-wider">Kat İlişkisi (Sonuç / D)</div>
+        <div class="flex items-baseline gap-2">
+          <span id="fold_ratio" class="text-3xl font-extrabold text-cyan-400">-</span>
+          <span id="fold_desc" class="text-xs text-slate-400 font-mono"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ara Değerler Tablosu -->
+    <div class="space-y-2.5">
+      <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Hesaplanan Ara Değerler</h2>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-sm">
+        
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+          <div class="text-xs text-slate-400 font-mono">A = MSX + İYX</div>
+          <div id="val_a" class="text-base font-bold text-slate-200 mt-1">-</div>
+        </div>
+
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+          <div class="text-xs text-slate-400 font-mono">B = MSX - İYX</div>
+          <div id="val_b" class="text-base font-bold text-slate-200 mt-1">-</div>
+        </div>
+
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+          <div class="text-xs text-slate-400 font-mono">C = Toplam (1+2)</div>
+          <div id="val_c" class="text-base font-bold text-slate-200 mt-1">-</div>
+        </div>
+
+        <div class="bg-slate-950 p-3 rounded-lg border border-cyan-500/30">
+          <div class="text-xs text-cyan-400 font-mono">D = Fark (1 - 2)</div>
+          <div id="val_d" class="text-base font-bold text-cyan-300 mt-1">-</div>
+        </div>
+
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+          <div class="text-xs text-slate-400 font-mono">E = İY Farkı</div>
+          <div id="val_e" class="text-base font-bold text-slate-200 mt-1">-</div>
+        </div>
+
+        <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+          <div class="text-xs text-slate-400 font-mono">X1: |2A-C| / X2: 2B+E</div>
+          <div id="val_x1_x2" class="text-base font-bold text-slate-200 mt-1">-</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function parseInput(val) {
+      if (!val) return null;
+      val = val.trim().replace(',', '.');
+      if (val.includes('.')) {
+        let num = parseFloat(val);
+        return isNaN(num) ? null : Math.round(num * 100);
+      }
+      let num = parseInt(val, 10);
+      return isNaN(num) ? null : num;
+    }
+
+    function calculate() {
+      const ms1 = parseInput(document.getElementById('ms1').value);
+      const msx = parseInput(document.getElementById('msx').value);
+      const ms2 = parseInput(document.getElementById('ms2').value);
+      const iy1 = parseInput(document.getElementById('iy1').value);
+      const iyx = parseInput(document.getElementById('iyx').value);
+      const iy2 = parseInput(document.getElementById('iy2').value);
+
+      const A = (msx !== null && iyx !== null) ? (msx + iyx) : null;
+      const B = (msx !== null && iyx !== null) ? (msx - iyx) : null;
+      const C = (ms1 !== null && iy1 !== null && ms2 !== null && iy2 !== null) ? ((ms1 + iy1) + (ms2 + iy2)) : null;
+      const D = (ms1 !== null && iy1 !== null && ms2 !== null && iy2 !== null) ? ((ms1 + iy1) - (ms2 + iy2)) : null;
+      const E = (iy1 !== null && iy2 !== null && ms1 !== null && ms2 !== null) ? ((iy1 + iy2) - (ms1 + ms2)) : null;
+
+      document.getElementById('val_a').innerText = A !== null ? A : '-';
+      document.getElementById('val_b').innerText = B !== null ? B : '-';
+      document.getElementById('val_c').innerText = C !== null ? C : '-';
+      document.getElementById('val_d').innerText = D !== null ? D : '-';
+      document.getElementById('val_e').innerText = E !== null ? E : '-';
+
+      let X1 = null;
+      if (A !== null && C !== null) {
+        X1 = Math.abs((A * 2) - C);
+      }
+
+      let X2 = null;
+      if (B !== null && E !== null) {
+        X2 = (B * 2) + E;
+      }
+
+      document.getElementById('val_x1_x2').innerText = (X1 !== null && X2 !== null) ? `${X1} / ${X2}` : '-';
+
+      let finalResult = null;
+      if (X1 !== null && X2 !== null) {
+        finalResult = X2 - X1;
+        document.getElementById('final_result').innerText = finalResult;
+        document.getElementById('formula_steps').innerText = `(${X2} - ${X1})`;
+      } else {
+        document.getElementById('final_result').innerText = '-';
+        document.getElementById('formula_steps').innerText = '';
+      }
+
+      if (finalResult !== null && D !== null && D !== 0) {
+        let ratio = finalResult / D;
+        let formatted = Number.isInteger(ratio) ? ratio : ratio.toFixed(2);
+        document.getElementById('fold_ratio').innerText = `${formatted} Kat`;
+        document.getElementById('fold_desc').innerText = `(${finalResult} / ${D})`;
+      } else {
+        document.getElementById('fold_ratio').innerText = '-';
+        document.getElementById('fold_desc').innerText = '';
+      }
+    }
+
+    document.querySelectorAll('.calc-input').forEach(input => {
+      input.addEventListener('input', calculate);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.querySelectorAll('.calc-input').forEach(input => input.value = '');
+      calculate();
+    });
+  </script>
+</body>
+</html>
